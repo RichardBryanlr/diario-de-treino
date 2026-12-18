@@ -1,0 +1,38 @@
+plugins { id 'com.android.application' }
+
+def appUrl = System.getenv('APP_URL') ?: 'https://example.github.io/diario-de-treino/'
+def ks = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'app.diariodetreino'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.diariodetreino'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName "1.0." + (System.getenv('VERSION_CODE') ?: '1')
+        buildConfigField 'String', 'APP_URL', "\"${appUrl}\""
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
